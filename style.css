@@ -739,4 +739,379 @@
   .leaflet-control-attribution {
     display: none !important;
   }
-  
+  /* === СТИЛИ НОВЫХ КОНВЕРСИОННЫХ БЛОКОВ === */
+.steps-grid, .tariffs-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  margin-bottom: 28px;
+}
+.step-card, .tariff-card {
+  background: #FFFFFF;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 24px;
+  box-shadow: 0 10px 30px rgba(42, 34, 24, 0.04);
+}
+.step-num {
+  font-family: "Lora", Georgia, serif;
+  display: inline-block;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--soft);
+  padding: 4px 14px;
+  border-radius: 12px;
+  margin-bottom: 12px;
+}
+.step-card h3 {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.step-card p, .tariff-card p {
+  font-size: 14px;
+  color: var(--muted);
+}
+.tariff-card.is-accent {
+  border-color: var(--accent);
+  background: linear-gradient(180deg, #FFFFFF 0%, #F4FAF8 100%);
+}
+.tariff-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.tariff-badge {
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: var(--amber-soft);
+  color: #8A4B26;
+}
+.tariff-price {
+  font-family: "Lora", Georgia, serif;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+.tariff-price span {
+  font-family: "Manrope", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.memo-box {
+  background: #FFFFFF;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 26px;
+  box-shadow: 0 10px 30px rgba(42, 34, 24, 0.04);
+}
+.memo-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 18px;
+}
+.memo-head h3 {
+  font-family: "Lora", Georgia, serif;
+  font-size: 22px;
+}
+.memo-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.memo-pane {
+  display: none;
+}
+.memo-pane.active {
+  display: block;
+}
+.memo-pane strong {
+  display: block;
+  font-size: 16px;
+  margin-bottom: 6px;
+  color: var(--text);
+}
+.memo-pane p {
+  font-size: 14.5px;
+  color: var(--muted);
+  max-width: 780px;
+}
+
+.promo-green-badge {
+  background: #DCFCE7;
+  color: #166534;
+  border: 1px solid #86EFAC;
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+  margin: 10px 0;
+}
+.promo-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  margin-top: 12px;
+}
+.booking-terms-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 12px 0 14px;
+}
+.term-box {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 10px 12px;
+}
+.term-box strong {
+  display: block;
+  font-size: 12.5px;
+  color: var(--text);
+}
+.term-box span {
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.3;
+  display: block;
+  margin-top: 2px;
+}
+.soc-row-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-top: 8px;
+}
+.soc-row-3 .btn-outline {
+  padding: 10px 8px;
+  font-size: 12px;
+}
+.map-btns-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.map-btns-grid .btn-solid,
+.map-btns-grid .btn-glass {
+  padding: 10px 10px;
+  font-size: 12.5px;
+}
+
+@media (max-width: 768px) {
+  .steps-grid, .tariffs-grid, .booking-terms-grid {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+  .memo-box {
+    padding: 18px !important;
+  }
+  .memo-tabs {
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    width: 100% !important;
+    padding-bottom: 4px !important;
+  }
+  .memo-tabs .pill {
+    flex-shrink: 0 !important;
+  }
+  .soc-row-3 {
+    grid-template-columns: 1fr !important;
+  }
+}
+/* === СТИЛИ НОВЫХ КОНВЕРСИОННЫХ БЛОКОВ === */
+.steps-grid, .tariffs-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  margin-bottom: 28px;
+}
+.step-card, .tariff-card {
+  background: #FFFFFF;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 24px;
+  box-shadow: 0 10px 30px rgba(42, 34, 24, 0.04);
+}
+.step-num {
+  font-family: "Lora", Georgia, serif;
+  display: inline-block;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--soft);
+  padding: 4px 14px;
+  border-radius: 12px;
+  margin-bottom: 12px;
+}
+.step-card h3 {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.step-card p, .tariff-card p {
+  font-size: 14px;
+  color: var(--muted);
+}
+.tariff-card.is-accent {
+  border-color: var(--accent);
+  background: linear-gradient(180deg, #FFFFFF 0%, #F4FAF8 100%);
+}
+.tariff-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.tariff-badge {
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: var(--amber-soft);
+  color: #8A4B26;
+}
+.tariff-price {
+  font-family: "Lora", Georgia, serif;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+.tariff-price span {
+  font-family: "Manrope", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.memo-box {
+  background: #FFFFFF;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 26px;
+  box-shadow: 0 10px 30px rgba(42, 34, 24, 0.04);
+}
+.memo-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 18px;
+}
+.memo-head h3 {
+  font-family: "Lora", Georgia, serif;
+  font-size: 22px;
+}
+.memo-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.memo-pane {
+  display: none;
+}
+.memo-pane.active {
+  display: block;
+}
+.memo-pane strong {
+  display: block;
+  font-size: 16px;
+  margin-bottom: 6px;
+  color: var(--text);
+}
+.memo-pane p {
+  font-size: 14.5px;
+  color: var(--muted);
+  max-width: 780px;
+}
+
+.promo-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  margin-top: 12px;
+}
+.booking-terms-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 12px 0 14px;
+}
+.term-box {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 10px 12px;
+}
+.term-box strong {
+  display: block;
+  font-size: 12.5px;
+  color: var(--text);
+}
+.term-box span {
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.3;
+  display: block;
+  margin-top: 2px;
+}
+.soc-row-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-top: 8px;
+}
+.soc-row-3 .btn-outline {
+  padding: 10px 8px;
+  font-size: 12px;
+}
+.map-btns-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.map-btns-grid .btn-solid,
+.map-btns-grid .btn-glass {
+  padding: 10px 10px;
+  font-size: 12.5px;
+}
+
+@media (max-width: 768px) {
+  .steps-grid, .tariffs-grid, .booking-terms-grid {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+  .memo-box {
+    padding: 18px !important;
+  }
+  .memo-tabs {
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    width: 100% !important;
+    padding-bottom: 4px !important;
+  }
+  .memo-tabs .pill {
+    flex-shrink: 0 !important;
+  }
+  .soc-row-3 {
+    grid-template-columns: 1fr !important;
+  }
+}

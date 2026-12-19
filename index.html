@@ -5,7 +5,227 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="referrer" content="origin" />
   <title>RED HOUSE • Курганово — Коттедж 400 м² у озера с пирсом и баней</title>
-  <link rel="stylesheet" href="style.css?v=80" />
+  <link rel="stylesheet" href="style.css?v=100" />
+  <style>
+    :root {
+      --terracotta: #C84B31;
+      --terracotta-dark: #A63A23;
+      --terracotta-soft: #FDECE8;
+      --card-border: 1px solid rgba(0, 0, 0, 0.06);
+      --card-shadow: 0 4px 12px rgba(31, 29, 26, 0.03), 0 14px 32px rgba(31, 29, 26, 0.05);
+      --card-shadow-hover: 0 8px 20px rgba(31, 29, 26, 0.06), 0 22px 44px rgba(31, 29, 26, 0.09);
+    }
+
+    .logo-red { color: var(--terracotta) !important; }
+    header.scrolled .logo-red, .footer-logo .logo-red { color: var(--terracotta) !important; }
+    .step-card, .tariff-card, .memo-box, .panel, .summary, .adv-card, .rev-card, .card {
+      border: var(--card-border) !important;
+      box-shadow: var(--card-shadow) !important;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease !important;
+    }
+    .step-card:hover, .tariff-card:hover {
+      transform: translateY(-3px) !important;
+      box-shadow: var(--card-shadow-hover) !important;
+    }
+
+    .tariff-card.is-popular {
+      border: 1.5px solid rgba(200, 75, 49, 0.38) !important;
+      background: linear-gradient(180deg, #FFFFFF 0%, #FFF8F6 100%) !important;
+    }
+    .tariff-badge.is-terracotta {
+      background: var(--terracotta) !important;
+      color: #FFFFFF !important;
+      letter-spacing: 0.02em;
+    }
+
+    .memo-body {
+      min-height: 0 !important;
+      height: auto !important;
+      transition: all 0.25s ease;
+    }
+    .memo-pane {
+      display: none;
+      animation: memoFade 0.28s ease;
+    }
+    .memo-pane.active {
+      display: block;
+    }
+    @keyframes memoFade {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .offer-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      background: linear-gradient(135deg, #FDF1EC 0%, #F9E3DA 100%);
+      border: 1px solid rgba(200, 75, 49, 0.24);
+      border-radius: 18px;
+      padding: 20px 26px;
+      margin-bottom: 28px;
+      box-shadow: 0 8px 24px rgba(200, 75, 49, 0.08);
+    }
+    .offer-banner-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .offer-icon {
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      border-radius: 12px;
+      background: var(--terracotta);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .offer-banner-text strong {
+      display: block;
+      font-family: "Lora", Georgia, serif;
+      font-size: 18px;
+      color: #1F1D1A;
+      line-height: 1.25;
+    }
+    .offer-banner-text span {
+      font-size: 13.5px;
+      color: #5C574F;
+    }
+    .btn-terracotta {
+      padding: 12px 22px;
+      border-radius: 11px;
+      font-size: 14px;
+      font-weight: 700;
+      background: var(--terracotta);
+      color: #FFFFFF;
+      border: none;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s, transform 0.2s;
+    }
+    .btn-terracotta:hover {
+      background: var(--terracotta-dark);
+      transform: translateY(-1px);
+    }
+    .faq-acc-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-width: 880px;
+    }
+    .faq-acc-item {
+      background: #FFFFFF;
+      border: var(--card-border);
+      border-radius: 16px;
+      box-shadow: var(--card-shadow);
+      overflow: hidden;
+      transition: box-shadow 0.25s ease;
+    }
+    .faq-acc-item[open] {
+      border-color: rgba(27, 107, 90, 0.28);
+    }
+    .faq-acc-item summary {
+      list-style: none;
+      padding: 18px 22px;
+      font-weight: 700;
+      font-size: 15.5px;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      user-select: none;
+    }
+    .faq-acc-item summary::-webkit-details-marker { display: none; }
+    .faq-chevron {
+      width: 28px;
+      height: 28px;
+      min-width: 28px;
+      border-radius: 50%;
+      background: var(--soft);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.28s ease, background 0.25s ease, color 0.25s ease;
+    }
+    .faq-acc-item[open] .faq-chevron {
+      transform: rotate(180deg);
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+    .faq-acc-ans {
+      padding: 0 22px 18px;
+      font-size: 14.5px;
+      color: var(--muted);
+      line-height: 1.6;
+      border-top: 1px solid var(--line);
+      padding-top: 14px;
+    }
+    .sum-price-wrap {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .inline-benefit-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: 99px;
+      background: #DCFCE7;
+      border: 1px solid #86EFAC;
+      color: #166534;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .chat-fab {
+      width: auto !important;
+      height: 52px !important;
+      padding: 0 20px !important;
+      border-radius: 99px !important;
+      gap: 9px !important;
+      font-family: "Manrope", sans-serif !important;
+      font-size: 14px !important;
+      font-weight: 700 !important;
+      animation: chatPulse 2.8s infinite;
+    }
+    .chat-fab-label {
+      display: inline-block;
+      white-space: nowrap;
+    }
+    @keyframes chatPulse {
+      0% { box-shadow: 0 10px 26px rgba(27, 107, 90, 0.38), 0 0 0 0 rgba(27, 107, 90, 0.42); }
+      70% { box-shadow: 0 10px 26px rgba(27, 107, 90, 0.38), 0 0 0 12px rgba(27, 107, 90, 0); }
+      100% { box-shadow: 0 10px 26px rgba(27, 107, 90, 0.38), 0 0 0 0 rgba(27, 107, 90, 0); }
+    }
+
+    @media (max-width: 768px) {
+      .offer-banner {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 16px;
+        gap: 14px;
+      }
+      .offer-banner .btn-terracotta { width: 100%; }
+      .chat-fab {
+        width: 54px !important;
+        height: 54px !important;
+        padding: 0 !important;
+        border-radius: 50% !important;
+      }
+      .chat-fab-label { display: none !important; }
+    }
+  </style>
 </head>
 <body>
     <header id="top-nav">
@@ -21,17 +241,21 @@
           </div>
         </div>
         <div class="container nav">
-          <a href="#" class="logo">RED HOUSE<span> • Курганово</span></a>
+          <a href="#" class="logo"><strong class="logo-red">RED</strong> HOUSE<span> • Курганово</span></a>
           <nav class="nav-links">
             <a href="#catalog">Зоны отдыха</a>
-            <a href="#advantages">Преимущества</a>
+            <a href="#steps">Бронь и правила</a>
+            <a href="#faq">Вопросы</a>
             <a href="#calc">Калькулятор</a>
-            <a href="#reviews">Отзывы</a>
             <a href="#map-sec">Как добраться</a>
           </nav>
           <div class="head-actions">
             <div class="head-soc-links">
               <a href="#" class="js-tg-link" target="_blank">Telegram</a>
+              <span>/</span>
+              <a href="#" class="js-max-link" target="_blank">MAX</a>
+              <span>/</span>
+              <a href="#" class="js-vk-link" target="_blank">ВК</a>
             </div>
             <a href="#calc" class="btn-nav"><span class="desk-only">Рассчитать отдых</span><span class="mob-only">Рассчитать</span></a>
           </div>
@@ -63,6 +287,7 @@
                   </div>
                 </div>
               </div>
+      
               <div id="hero-step-2" class="hero-slide">
                 <div class="hero-s2-grid">
                   <div class="hero-s2-glass">
@@ -78,7 +303,7 @@
                   </div>
                   <div class="hero-s2-cta">
                     <h3>Рассчитайте стоимость отдыха в Red house за 1 минуту</h3>
-                    <p>Выберите даты заезда, количество гостей и баню или беседку — готовая смета сразу отправится в Telegram.</p>
+                    <p>Выберите даты заезда, количество гостей и баню или беседку — готовая смета сразу отправится в мессенджер.</p>
                     <a href="#calc" class="btn-solid">Рассчитать стоимость</a>
                   </div>
                 </div>
@@ -129,44 +354,168 @@
           <div id="catalog-grid" class="cards"></div>
         </div>
       </section>
-      <section id="advantages" class="section section-milk">
+      <section id="steps" class="section section-milk">
         <div class="container">
           <div class="sec-head">
-            <h2>Почему выбирают «Red house» в Курганово</h2>
-            <p>Уединённый загородный отдых на первой береговой линии всего в 30 минутах езды от Екатеринбурга.</p>
+            <h2>Как проходит бронирование</h2>
+            <p>Простой и прозрачный порядок заселения без лишних комиссий и посредников.</p>
+          </div>
+          <div class="steps-grid">
+            <div class="step-card">
+              <span class="step-num">01</span>
+              <h3>Расчёт и заявка</h3>
+              <p>Выбираете даты, число гостей и дополнительные опции — готовая заявка сразу уходит менеджеру в мессенджер без регистрации.</p>
+            </div>
+            <div class="step-card">
+              <span class="step-num">02</span>
+              <h3>Подтверждение и предоплата</h3>
+              <p>Администратор подтверждает свободные даты, после чего вы вносите предоплату 30% для фиксации брони за вами.</p>
+            </div>
+            <div class="step-card">
+              <span class="step-num">03</span>
+              <h3>Заезд и отдых</h3>
+              <p>Заключаем договор на месте при заселении, вносите возвратный залог 10 000 ₽, который возвращается сразу при выезде.</p>
+            </div>
           </div>
       
-          <div class="adv-grid">
-            <div class="adv-card">
-              <div class="adv-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 16c2 0 3-1 5-1s3 1 5 1 3-1 5-1 3 1 5 1"/><path d="M2 20c2 0 3-1 5-1s3 1 5 1 3-1 5-1 3 1 5 1"/><path d="M5 11l7-7 7 7"/></svg></div>
-              <h3>Свой выход к озеру, пирс и пляж</h3>
-              <p>Прямой доступ к воде с собственной береговой линией: можно купаться, загорать, рыбачить и кататься на лодке или сап-бордах.</p>
+          <div class="memo-box">
+            <div class="memo-head">
+              <h3>Памятка гостя и правила отдыха</h3>
+              <div class="memo-tabs" id="memo-tabs">
+                <button type="button" class="pill active" data-tab="checkin">Заезд и выезд</button>
+                <button type="button" class="pill" data-tab="rules">Правила и музыка</button>
+                <button type="button" class="pill" data-tab="kids">С детьми и питомцами</button>
+                <button type="button" class="pill" data-tab="gift">Подарочный сертификат</button>
+              </div>
             </div>
-            <div class="adv-card">
-              <div class="adv-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="12" r="2"/></svg></div>
-              <h3>Русский бильярд и зал 400 м²</h3>
-              <p>В просторном 3-этажном кирпичном коттедже есть банкетный зал для компании до 25 гостей, русский бильярд и уютные спальни на 2 и 3 этажах.</p>
-            </div>
-            <div class="adv-card">
-              <div class="adv-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2c1 4 4 6 4 10a4 4 0 0 1-8 0c0-2 1-4 4-10z"/><path d="M5 21h14"/></svg></div>
-              <h3>Баня на дровах, чан и крытая беседка</h3>
-              <p>Жаркая баня с банным чаном на свежем воздухе, а также тёплая крытая беседка с мангальной зоной внутри для шашлыков в любую погоду.</p>
-            </div>
-            <div class="adv-card">
-              <div class="adv-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 17h14v-5l-2.5-5h-9L5 12v5z"/><circle cx="7.5" cy="17" r="2"/><circle cx="16.5" cy="17" r="2"/></svg></div>
-              <h3>Удобный подъезд из Екатеринбурга и Полевского</h3>
-              <p>Село Курганово, ул. Революции, 2 — всего 30 минут по Полевскому тракту, удобная парковка на территории и прямое бронирование без комиссий.</p>
+            <div class="memo-body" id="memo-content">
+              <div class="memo-pane active" data-pane="checkin">
+                <strong>Время заезда — с 15:00, выезд — до 12:00.</strong>
+                <p>При отсутствии плотной стыковки заездов возможен ранний заезд или поздний выезд по предварительному согласованию с администратором.</p>
+              </div>
+              <div class="memo-pane" data-pane="rules">
+                <strong>Громкая музыка на улице разрешена до 22:00.</strong>
+                <p>После 22:00 праздник продолжается внутри закрытого дома. Курение разрешено строго в специально отведённой зоне на улице, внутри дома и бани курить запрещено.</p>
+              </div>
+              <div class="memo-pane" data-pane="kids">
+                <strong>Рады семьям с детьми; размещение животных — по согласованию.</strong>
+                <p>Закрытая территория безопасна для прогулок с детьми. Небольшие воспитанные питомцы допускаются по предварительному согласованию с администратором.</p>
+              </div>
+              <div class="memo-pane" data-pane="gift">
+                <strong>Подарочный сертификат на отдых у озера и баню.</strong>
+                <p>Оформим именной сертификат на любую сумму или пакет отдыха с баней и банным чаном — отличный подарок на день рождения или свадьбу.</p>
+                <a href="#" class="btn-terracotta js-gift-btn" target="_blank" style="margin-top:12px;">Заказать сертификат в мессенджере</a>
+              </div>
             </div>
           </div>
         </div>
       </section>
-      <section id="calc" class="section section-white">
+      <section id="faq" class="section section-white">
         <div class="container">
           <div class="sec-head">
-            <h2>Рассчитать отдых в Red house</h2>
-            <p>Выберите даты заезда и выезда, количество гостей и допуслуги — готовый расчёт сразу отправится администратору в Telegram.</p>
+            <h2>Частые вопросы (FAQ)</h2>
+            <p>Ответы администрации коттеджа «Red house» на самые популярные вопросы перед заездом.</p>
           </div>
       
+          <div class="faq-acc-list">
+            <details class="faq-acc-item" open>
+              <summary>
+                <span>1. Что уже включено в стоимость аренды?</span>
+                <span class="faq-chevron"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></span>
+              </summary>
+              <div class="faq-acc-ans">
+                В базовую стоимость аренды входит проживание компании до 15 человек в 3-этажном коттедже 400 м², пользование банкетным залом, русским бильярдом, оборудованной кухней со всей посудой, спальными комнатами со свежим постельным бельём, собственным пирсом, пляжем у озера, открытой беседкой и парковкой на территории.
+              </div>
+            </details>
+      
+            <details class="faq-acc-item">
+              <summary>
+                <span>2. Как оплачивается и топится баня и сибирский чан?</span>
+                <span class="faq-chevron"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></span>
+              </summary>
+              <div class="faq-acc-ans">
+                Баня на дровах и горячий банный чан на свежем воздухе оплачиваются дополнительно (+6 000 ₽ за растопку и подготовку). Мы заранее растапливаем печь к согласованному вами времени, чтобы к моменту вашего отдыха и баня, и чан были идеально прогреты.
+              </div>
+            </details>
+      
+            <details class="faq-acc-item">
+              <summary>
+                <span>3. Есть ли ограничения по громкой музыке на улице?</span>
+                <span class="faq-chevron"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></span>
+              </summary>
+              <div class="faq-acc-ans">
+                Да, в соответствии с законом о тишине громкая музыка и активные уличные мероприятия на территории разрешены до 22:00. После 22:00 вы можете комфортно продолжить праздник с музыкой внутри закрытого банкетного зала коттеджа, никому не мешая.
+              </div>
+            </details>
+      
+            <details class="faq-acc-item">
+              <summary>
+                <span>4. Как и когда возвращается страховой залог?</span>
+                <span class="faq-chevron"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></span>
+              </summary>
+              <div class="faq-acc-ans">
+                Страховой депозит в размере 10 000 ₽ вносится при заселении и заключении договора аренды. При выезде администратор проводит быстрый осмотр дома и территории, и если имущество в порядке, залог возвращается вам в полном объёме сразу на месте или переводом на карту.
+              </div>
+            </details>
+      
+            <details class="faq-acc-item">
+              <summary>
+                <span>5. Что нужно взять с собой для комфортного отдыха?</span>
+                <span class="faq-chevron"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></span>
+              </summary>
+              <div class="faq-acc-ans">
+                Постельное бельё, базовая посуда и кухонная техника в доме уже есть. С собой рекомендуем взять продукты и напитки, уголь и розжиг для мангала, банные принадлежности (тапочки, шапочки, веники для бани), средства личной гигиены и купальные костюмы для отдыха у озера и в чане.
+              </div>
+            </details>
+          </div>
+        </div>
+      </section>
+      <section id="calc" class="section section-milk">
+        <div class="container">
+          <div class="offer-banner">
+            <div class="offer-banner-left">
+              <div class="offer-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2c1 4 4 6 4 10a4 4 0 0 1-8 0c0-2 1-4 4-10z"/><path d="M5 21h14"/></svg>
+              </div>
+              <div class="offer-banner-text">
+                <strong>Свободны ближайшие выходные — забронируйте сейчас и получите 2 часа бани в подарок</strong>
+                <span>Специальное предложение от администрации «Red house» при бронировании через калькулятор на сайте</span>
+              </div>
+            </div>
+            <button type="button" id="claim-bonus-btn" class="btn-terracotta">Забрать бонус</button>
+          </div>
+      
+          <div class="sec-head">
+            <h2>Тарифы и расчёт отдыха в Red house</h2>
+            <p>Выберите даты заезда и выезда, количество гостей и допуслуги — готовый расчёт сразу отправится администратору.</p>
+          </div>
+      
+          <div class="tariffs-grid">
+            <div class="tariff-card">
+              <div class="tariff-top">
+                <span class="tariff-badge">Вс – Чт</span>
+                <strong>Будние дни</strong>
+              </div>
+              <div class="tariff-price">25 000 ₽ <span>/ сутки</span></div>
+              <p>Включено до <strong>15 гостей</strong>. Доплата за каждого дополнительного гостя — <strong>500 ₽</strong>. При брони от 2 суток в будни — автоскидка 15% на 2-е и следующие сутки.</p>
+            </div>
+            <div class="tariff-card is-accent">
+              <div class="tariff-top">
+                <span class="tariff-badge">Пятница</span>
+                <strong>Старт выходных</strong>
+              </div>
+              <div class="tariff-price">35 000 ₽ <span>/ сутки</span></div>
+              <p>Включено до <strong>15 гостей</strong>. Доплата за каждого дополнительного гостя — <strong>500 ₽</strong>. Вся территория, бильярд и пирс включены.</p>
+            </div>
+            <div class="tariff-card is-popular">
+              <div class="tariff-top">
+                <span class="tariff-badge is-terracotta">Популярный выбор</span>
+                <strong>Суббота • Главный выходной</strong>
+              </div>
+              <div class="tariff-price">35 000 ₽ <span>/ сутки</span></div>
+              <p>Включено до <strong>15 гостей</strong>. Доплата за каждого дополнительного гостя — <strong>500 ₽</strong>. Рекомендуем бронировать заранее по предоплате.</p>
+            </div>
+          </div>
           <div class="calc-grid">
             <div class="panel">
               <div class="field-group">
@@ -220,154 +569,206 @@
                 </div>
               </div>
             </div>
+      
             <div class="summary">
-                <div>
-                  <span class="muted-label">Предварительный расчёт</span>
-                  <div class="sum-price-wrap">
-                    <div class="sum-price" id="total-price">25 000 ₽</div>
-                    <span class="old-price" id="old-price"></span>
-                  </div>
-                  <p class="muted-text" id="sum-desc">Red house (Курганово) • 1 сут. • 12 человек</p>
-                  <div class="discount-badge" id="discount-info">Тариф буднего дня (Вс–Чт) • Бильярд, пирс и парковка включены</div>
+              <div>
+                <span class="muted-label">Предварительный расчёт</span>
+                <div class="sum-price-wrap">
+                  <div class="sum-price" id="total-price">25 000 ₽</div>
+                  <span class="old-price" id="old-price"></span>
+                  <span class="inline-benefit-badge" id="weekday-streak-badge" style="display:none;">Применена скидка 15% за длительность</span>
                 </div>
-        
-                <div>
-                  <form id="book-form" class="book-form">
-                    <input type="tel" id="b-phone" class="input" placeholder="Ваш телефон для связи" required />
-                    <button type="submit" class="btn-solid w-full">Отправить расчёт в Telegram</button>
-                    <p id="book-msg" class="ok-msg"></p>
-                  </form>
-                  <div class="soc-row-2">
-                    <a href="#" class="btn-outline w-full js-tg-link" target="_blank">Написать в Telegram</a>
-                    <a href="tel:+79122516611" class="btn-outline w-full">Позвонить</a>
+                <p class="muted-text" id="sum-desc">Red house (Курганово) • 1 сут. • 12 человек</p>
+                <div class="discount-badge" id="discount-info">Включено до 15 гостей (свыше — 500 ₽/чел.) • Бильярд и пирс включены</div>
+      
+                <div class="promo-row">
+                  <input type="text" id="b-promo" class="input" placeholder="Промокод / Код друга (скидка 5%)" />
+                  <button type="button" id="apply-promo-btn" class="btn-outline">Применить</button>
+                </div>
+                <p id="promo-msg" class="ok-msg" style="margin-top:4px;"></p>
+      
+                <div class="booking-terms-grid">
+                  <div class="term-box">
+                    <strong>Предоплата 30%</strong>
+                    <span>Для закрепления выбранных дат за вами</span>
                   </div>
+                  <div class="term-box">
+                    <strong>Возвратный залог 10 000 ₽</strong>
+                    <span>Вносится при заселении и возвращается при выезде</span>
+                  </div>
+                </div>
+              </div>
+      
+              <div>
+                <form id="book-form" class="book-form">
+                  <input type="tel" id="b-phone" class="input" placeholder="Ваш телефон для связи" required />
+                  <button type="submit" class="btn-solid w-full">Отправить расчёт в Telegram</button>
+                  <p id="book-msg" class="ok-msg"></p>
+                </form>
+                <div class="soc-row-3">
+                  <a href="#" class="btn-outline w-full js-tg-link" target="_blank">Telegram</a>
+                  <a href="#" class="btn-outline w-full js-max-link" target="_blank">MAX</a>
+                  <a href="#" class="btn-outline w-full js-vk-link" target="_blank">ВКонтакте</a>
                 </div>
               </div>
             </div>
           </div>
-        </section>
-        <section id="reviews" class="section section-milk">
-            <div class="container">
-              <div class="sec-head">
-                <h2>Отзывы гостей «Red house»</h2>
-                <p>Реальные впечатления компаний и семей, которые уже отдыхали в нашем коттедже на берегу озера.</p>
-              </div>
-          
-              <div class="reviews-grid">
-                <div class="rev-card">
-                  <div class="rev-top"><strong>Алексей К.</strong><span>День рождения • 18 гостей</span></div>
-                  <p>«Огромный кирпичный дом 400 квадратов прямо у воды! Вечером играли в русский бильярд и парились в бане с банным чаном, а днём катались с пирса на сапах. От Екатеринбурга доехали за полчаса».</p>
-                </div>
-                <div class="rev-card">
-                  <div class="rev-top"><strong>Марина С.</strong><span>Семейные выходные</span></div>
-                  <p>«Очень понравилась крытая беседка с мангалом внутри — даже вечером на берегу было тепло и уютно. На втором и третьем этажах много спален со свежим бельём, все 15 человек разместились с комфортом».</p>
-                </div>
-                <div class="rev-card">
-                  <div class="rev-top"><strong>Дмитрий В.</strong><span>Корпоратив на природе</span></div>
-                  <p>«Отличное место в Курганово без лишних глаз: свой пирс, пляж, лодки, большой банкетный зал. Бронировали напрямую у Александра через Telegram, всё чётко и без скрытых доплат».</p>
-                </div>
-              </div>
+        </div>
+      </section>
+      <section id="advantages" class="section section-white">
+        <div class="container">
+          <div class="sec-head">
+            <h2>Почему выбирают «Red house» в Курганово</h2>
+            <p>Уединённый загородный отдых на первой береговой линии всего в 30 минутах езды от Екатеринбурга.</p>
+          </div>
+      
+          <div class="adv-grid">
+            <div class="adv-card">
+              <div class="adv-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 16c2 0 3-1 5-1s3 1 5 1 3-1 5-1 3 1 5 1"/><path d="M2 20c2 0 3-1 5-1s3 1 5 1 3-1 5-1 3 1 5 1"/><path d="M5 11l7-7 7 7"/></svg></div>
+              <h3>Свой выход к озеру, пирс и пляж</h3>
+              <p>Прямой доступ к воде с собственной береговой линией: можно купаться, загорать, рыбачить и кататься на лодке или сап-бордах.</p>
             </div>
-          </section>
-          
-          <section id="faq" class="section section-white">
-            <div class="container">
-              <div class="sec-head">
-                <h2>Частые вопросы гостей</h2>
-              </div>
-              <div class="faq-list">
-                <details class="faq-item" open>
-                  <summary>Сколько гостей вмещает коттедж «Red house»?</summary>
-                  <p>Трёхэтажный кирпичный коттедж площадью 400 м² комфортно принимает компании до 25 человек. На 2 и 3 этажах расположены уютные спальные комнаты для ночёвки гостей.</p>
-                </details>
-                <details class="faq-item">
-                  <summary>Есть ли выход к воде, баня и мангальная зона?</summary>
-                  <p>Да, участок имеет собственный пирс и выход к озеру с пляжем (можно арендовать лодку или сап-борды). На территории есть баня на дровах с банным чаном, а также крытая беседка с мангалом внутри и открытая летняя беседка.</p>
-                </details>
-                <details class="faq-item">
-                  <summary>Какие развлечения есть внутри самого дома?</summary>
-                  <p>В доме оборудован просторный банкетный зал для праздника, установлен стол для русского бильярда, музыкальная система и полноценная кухня со всей необходимой посудой.</p>
-                </details>
-                <details class="faq-item">
-                  <summary>Где находится дом и как забронировать дату?</summary>
-                  <p>Адрес: Свердловская область, Полевской округ, село Курганово, ул. Революции, 2 (30 минут от Екатеринбурга). Рассчитайте стоимость в калькуляторе выше и отправьте заявку в Telegram (@Redhous_ekb) или позвоните по телефону +7 (912) 251-66-11.</p>
-                </details>
-              </div>
+            <div class="adv-card">
+              <div class="adv-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="12" r="2"/></svg></div>
+              <h3>Русский бильярд и зал 400 м²</h3>
+              <p>В просторном 3-этажном кирпичном коттедже есть банкетный зал для компании до 25 гостей, русский бильярд и уютные спальни на 2 и 3 этажах.</p>
             </div>
-          </section>
-          <section id="map-sec" class="map-section">
-            <div id="leaflet-map" class="map-frame"></div>
-            <div class="map-card reveal">
-              <h3>Как добраться до Red house</h3>
-              <p class="map-desc">Свердловская область, Полевской округ, с. Курганово, ул. Революции, 2 — 30 минут езды от Екатеринбурга по Полевскому тракту:</p>
-              <div class="map-addrs">
-                <button type="button" class="map-addr-item map-addr-btn active" data-house="1">
-                  <strong>Red house — с. Курганово, ул. Революции, 2</strong>
-                  <span>Коттедж 400 м² у озера • До 25 гостей • Свой пирс, баня и бильярд</span>
-                </button>
-              </div>
-              <div class="map-contacts">
-                <a href="tel:+79122516611" class="map-phone">+7 (912) 251-66-11</a>
-                <span>Telegram: @Redhous_ekb • 24/7</span>
-              </div>
-              <div class="map-btns">
-                <a href="#" id="map-route-btn" target="_blank" class="btn-solid">Построить маршрут</a>
-                <a href="#" class="btn-glass js-tg-link" target="_blank">Написать в Telegram</a>
-              </div>
+            <div class="adv-card">
+              <div class="adv-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2c1 4 4 6 4 10a4 4 0 0 1-8 0c0-2 1-4 4-10z"/><path d="M5 21h14"/></svg></div>
+              <h3>Баня на дровах, чан и крытая беседка</h3>
+              <p>Жаркая баня с банным чаном на свежем воздухе, а также тёплая крытая беседка с мангальной зоной внутри для шашлыков в любую погоду.</p>
             </div>
-          </section>
-          <div id="chat-widget" class="chat-widget">
-            <div id="chat-box" class="chat-box">
-              <div class="chat-head">
-                <div class="chat-avatar">А</div>
-                <div class="chat-head-info">
-                  <strong>Александр • Администратор Red house</strong>
-                  <span>Онлайн-помощник по бронированию</span>
-                </div>
-                <button type="button" id="chat-close" class="chat-close" title="Свернуть">×</button>
-              </div>
-              <div id="chat-msgs" class="chat-msgs">
-                <div class="msg-bot">Здравствуйте! Подскажу свободные даты в коттедже «Red house» (с. Курганово, ул. Революции, 2), назову стоимость под вашу компанию и расскажу про баню, банный чан, беседку и пирс.</div>
-              </div>
-              <div id="chat-chips" class="chat-chips">
-                <button type="button" class="chat-chip" data-q="Сколько стоит аренда коттеджа?">Стоимость аренды</button>
-                <button type="button" class="chat-chip" data-q="Сколько стоит баня, банный чан и беседка?">Баня, чан и беседка</button>
-                <button type="button" class="chat-chip" data-q="Есть ли пирс, пляж, лодки и сапы?">Пирс, лодки и сапы</button>
-                <button type="button" class="chat-chip" data-q="Как добраться и свободные даты?">Адрес и свободные даты</button>
-              </div>
-              <form id="chat-form" class="chat-input-row">
-                <input type="text" id="chat-input" placeholder="Напишите любой вопрос о коттедже..." autocomplete="off" />
-                <button type="submit" title="Отправить">➤</button>
-              </form>
+            <div class="adv-card">
+              <div class="adv-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 17h14v-5l-2.5-5h-9L5 12v5z"/><circle cx="7.5" cy="17" r="2"/><circle cx="16.5" cy="17" r="2"/></svg></div>
+              <h3>Удобный подъезд из Екатеринбурга и Полевского</h3>
+              <p>Село Курганово, ул. Революции, 2 — всего 30 минут по Полевскому тракту, удобная парковка на территории и прямое бронирование без комиссий.</p>
             </div>
-            <button type="button" id="chat-toggle" class="chat-fab" title="Задать вопрос администратору">
-              <span class="chat-fab-dot"></span>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </div>
+        </div>
+      </section>
+      
+      <section id="reviews" class="section section-milk">
+        <div class="container">
+          <div class="sec-head">
+            <h2>Отзывы гостей «Red house»</h2>
+            <p>Реальные впечатления компаний и семей, которые уже отдыхали в нашем коттедже на берегу озера.</p>
+          </div>
+      
+          <div class="reviews-grid">
+            <div class="rev-card">
+              <div class="rev-top"><strong>Алексей К.</strong><span>День рождения • 18 гостей</span></div>
+              <p>«Огромный кирпичный дом 400 квадратов прямо у воды! Вечером играли в русский бильярд и парились в бане с банным чаном, а днём катались с пирса на сапах. От Екатеринбурга доехали за полчаса».</p>
+            </div>
+            <div class="rev-card">
+              <div class="rev-top"><strong>Марина С.</strong><span>Семейные выходные</span></div>
+              <p>«Очень понравилась крытая беседка с мангалом внутри — даже вечером на берегу было тепло и уютно. На втором и третьем этажах много спален со свежим бельём, все 15 человек разместились с комфортом».</p>
+            </div>
+            <div class="rev-card">
+              <div class="rev-top"><strong>Дмитрий В.</strong><span>Корпоратив на природе</span></div>
+              <p>«Отличное место в Курганово без лишних глаз: свой пирс, пляж, лодки, большой банкетный зал. Бронировали напрямую у Александра через Telegram, всё чётко и без скрытых доплат».</p>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="map-sec" class="map-section">
+        <div id="yandex-constructor-wrap" class="map-frame">
+          <div id="leaflet-map" style="width:100%;height:100%;"></div>
+        </div>
+        <div class="map-card reveal">
+          <h3>Как добраться до Red house</h3>
+          <p class="map-desc">Свердловская область, Полевской округ, с. Курганово, ул. Революции, 2 — 30 минут езды от Екатеринбурга по Полевскому тракту:</p>
+          <div class="map-addrs">
+            <button type="button" class="map-addr-item map-addr-btn active" data-house="1">
+              <strong>Red house — с. Курганово, ул. Революции, 2</strong>
+              <span>Коттедж 400 м² у озера • До 25 гостей • Свой пирс, баня и бильярд</span>
             </button>
           </div>
-          <footer>
-            <div class="container foot-grid">
-              <div>
-                <div class="logo footer-logo">RED HOUSE<span> • Курганово</span></div>
-                <p class="muted-text" style="margin-top:8px;">Загородный коттедж 400 м² на берегу озера.<br>с. Курганово, ул. Революции, 2</p>
-              </div>
-              <div>
-                <strong>Контакты и бронирование 24/7</strong>
-                <p class="muted-text" style="margin-top:8px;">Telegram: @Redhous_ekb<br>Тел.: <a href="tel:+79122516611">+7 (912) 251-66-11</a></p>
-              </div>
-              <div class="foot-actions">
-                <a href="#calc" class="btn-solid">Рассчитать отдых</a>
-                <div class="soc-row-2">
-                  <a href="#" class="btn-outline w-full js-tg-link" target="_blank">Telegram</a>
-                  <a href="tel:+79122516611" class="btn-outline w-full">Позвонить</a>
-                </div>
-              </div>
+          <div class="map-contacts">
+            <a href="tel:+79122516611" class="map-phone">+7 (912) 251-66-11</a>
+            <span>Telegram / MAX / ВК • 24/7</span>
+          </div>
+          <div class="map-btns-grid">
+            <a href="#" id="map-route-btn" target="_blank" class="btn-solid">Маршрут</a>
+            <a href="#" class="btn-glass js-tg-link" target="_blank">Telegram</a>
+            <a href="#" class="btn-glass js-max-link" target="_blank">Написать в MAX</a>
+            <a href="#" class="btn-glass js-vk-link" target="_blank">ВКонтакте</a>
+          </div>
+        </div>
+      </section>
+      
+      <div id="chat-widget" class="chat-widget">
+        <div id="chat-box" class="chat-box">
+          <div class="chat-head">
+            <div class="chat-avatar">А</div>
+            <div class="chat-head-info">
+              <strong>Александр • Администратор Red house</strong>
+              <span>Онлайн-помощник по бронированию</span>
             </div>
-          </footer>
-          
-          <div id="qv-modal" class="modal-backdrop"></div>
-          
-          <script src="app.js?v=80"></script>
-          </body>
-          </html>
-                                                                                    
+            <button type="button" id="chat-close" class="chat-close" title="Свернуть">×</button>
+          </div>
+          <div id="chat-msgs" class="chat-msgs">
+            <div class="msg-bot">Здравствуйте! Подскажу свободные даты в коттедже «Red house» (с. Курганово, ул. Революции, 2), назову стоимость под вашу компанию и расскажу про баню, банный чан, беседку и пирс.</div>
+          </div>
+          <div id="chat-chips" class="chat-chips">
+            <button type="button" class="chat-chip" data-q="Сколько стоит аренда коттеджа?">Стоимость аренды</button>
+            <button type="button" class="chat-chip" data-q="Сколько стоит баня, банный чан и беседка?">Баня, чан и беседка</button>
+            <button type="button" class="chat-chip" data-q="Есть ли пирс, пляж, лодки и сапы?">Пирс, лодки и сапы</button>
+            <button type="button" class="chat-chip" data-q="Как добраться и свободные даты?">Адрес и свободные даты</button>
+          </div>
+          <form id="chat-form" class="chat-input-row">
+            <input type="text" id="chat-input" placeholder="Напишите любой вопрос о коттедже..." autocomplete="off" />
+            <button type="submit" title="Отправить">➤</button>
+          </form>
+        </div>
+        <button type="button" id="chat-toggle" class="chat-fab" title="Задать вопрос администратору">
+          <span class="chat-fab-dot"></span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span class="chat-fab-label">Задать вопрос</span>
+        </button>
+      </div>
+      <footer>
+        <div class="container foot-grid">
+          <div>
+            <div class="logo footer-logo"><strong class="logo-red">RED</strong> HOUSE<span> • Курганово</span></div>
+            <p class="muted-text" style="margin-top:8px;">Загородный коттедж 400 м² на берегу озера.<br>с. Курганово, ул. Революции, 2</p>
+          </div>
+          <div>
+            <strong>Контакты и бронирование 24/7</strong>
+            <p class="muted-text" style="margin-top:8px;">Telegram: @Redhous_ekb • MAX • ВКонтакте<br>Тел.: <a href="tel:+79122516611">+7 (912) 251-66-11</a></p>
+          </div>
+          <div class="foot-actions">
+            <a href="#calc" class="btn-solid">Рассчитать отдых</a>
+            <div class="soc-row-3">
+              <a href="#" class="btn-outline w-full js-tg-link" target="_blank">Telegram</a>
+              <a href="#" class="btn-outline w-full js-max-link" target="_blank">MAX</a>
+              <a href="#" class="btn-outline w-full js-vk-link" target="_blank">ВКонтакте</a>
+            </div>
+          </div>
+        </div>
+      </footer>
+      
+      <div id="qv-modal" class="modal-backdrop"></div>
+      
+      <script src="app.js?v=100"></script>
+      <script>
+        (function () {
+          const bonusBtn = document.getElementById("claim-bonus-btn");
+          if (bonusBtn) {
+            bonusBtn.addEventListener("click", function () {
+              const promoInp = document.getElementById("b-promo");
+              const promoMsg = document.getElementById("promo-msg");
+              if (promoInp && !promoInp.value) {
+                promoInp.value = "БАНЯ2ЧАСА";
+              }
+              if (promoMsg) {
+                promoMsg.textContent = "Бонус «2 часа бани в подарок» прикреплён к расчёту!";
+              }
+              const calcEl = document.getElementById("calc-grid") || document.querySelector(".calc-grid");
+              if (calcEl) calcEl.scrollIntoView({ behavior: "smooth", block: "start" });
+            });
+          }
+        })();
+      </script>
+      </body>
+      </html>
+                                                            

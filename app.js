@@ -13,7 +13,26 @@
     document.head.appendChild(gfLink);
   
     const tgBase = "https:" + sl + sl + "t.me" + sl + "Redhous_ekb";
+    const maxBase = "https:" + sl + sl + "max.ru";
+    const vkBase = "https:" + sl + sl + "vk.com";
+  
     document.querySelectorAll(".js-tg-link").forEach(a => a.href = tgBase);
+    document.querySelectorAll(".js-max-link").forEach(a => a.href = maxBase);
+    document.querySelectorAll(".js-vk-link").forEach(a => a.href = vkBase);
+    document.querySelectorAll(".js-gift-btn").forEach(a => {
+      a.href = tgBase + "?text=" + encodeURIComponent("Здравствуйте! Хочу оформить подарочный сертификат на отдых в Red house (Курганово).");
+    });
+  
+    document.querySelectorAll("#memo-tabs .pill").forEach(tab => {
+      tab.onclick = () => {
+        document.querySelectorAll("#memo-tabs .pill").forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+        const key = tab.dataset.tab;
+        document.querySelectorAll(".memo-pane").forEach(p => {
+          p.classList.toggle("active", p.dataset.pane === key);
+        });
+      };
+    });
   
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
       anchor.addEventListener("click", function (e) {
@@ -26,6 +45,7 @@
         }
       });
     });
+  
     const houses = [
         {
           title: "3-этажный коттедж 400 м²",
@@ -88,6 +108,7 @@
           imgs: ["./13.jpg", "./14.jpg", "./15.jpg", "./16.jpg"]
         }
       ];
+    
       let activeArea = "Все", activeSort = "default", currentHouseCard = houses[0], currentImgIdx = 0;
       const grid = document.getElementById("catalog-grid");
       const modal = document.getElementById("qv-modal");
@@ -134,6 +155,7 @@
         const activeThumb = thumbsEl.querySelector("img.active");
         if (activeThumb) activeThumb.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
       }
+    
       function openHouseModal(item) {
         currentHouseCard = item;
         document.getElementById("lb-title").textContent = item.title + " • " + item.priceText;
@@ -166,8 +188,9 @@
         if (e.key === "ArrowRight") renderLightboxSlide(currentImgIdx + 1, 1);
         if (e.key === "ArrowLeft") renderLightboxSlide(currentImgIdx - 1, -1);
       });
+    
       const weekdayRate = 25000, weekendRate = 35000;
-      let dayMode = "auto";
+      let dayMode = "auto", promoApplied = false, bathBonusActive = false;
       let animTarget = 12, smoothPos = 12, smoothVel = 0;
     
       const rng120 = document.getElementById("days-range");
@@ -175,6 +198,9 @@
       const dOutEl = document.getElementById("b-out");
       const priceEl = document.getElementById("total-price");
       const oldPriceEl = document.getElementById("old-price");
+      const promoInput = document.getElementById("b-promo");
+      const promoBtn = document.getElementById("apply-promo-btn");
+      const promoMsg = document.getElementById("promo-msg");
     
       function fmtDate(d) {
         return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
@@ -191,23 +217,67 @@
         setTimeout(() => { priceEl.style.transform = "scale(1)"; }, 180);
       }
     
-      function isWeekendDate(dateStr) {
-        if (!dateStr) return false;
-        const [y, m, d] = dateStr.split("-").map(Number);
-        const wd = new Date(y, m - 1, d).getDay();
-        return wd === 5 || wd === 6;
+      function applyPromoCode() {
+        if (!promoInput) return;
+        const code = promoInput.value.trim().toUpperCase();
+        if (code === "БАНЯ2ЧАСА") {
+          bathBonusActive = true;
+          promoApplied = false;
+          if (promoMsg) promoMsg.textContent = "Бонус «2 часа бани в подарок» прикреплён к расчёту!";
+        } else if (code.length >= 3) {
+          promoApplied = true;
+          if (promoMsg) promoMsg.textContent = "Промокод «" + code + "» активирован: скидка 5%!";
+        } else {
+          promoApplied = false;
+          bathBonusActive = false;
+          if (promoMsg) promoMsg.textContent = "Введите промокод или код друга (минимум 3 символа).";
+        }
+        updateCalc(animTarget);
+        pulsePrice();
+      }
+    
+      if (promoBtn) promoBtn.onclick = applyPromoCode;
+    
+      const bonusBtn = document.getElementById("claim-bonus-btn");
+      if (bonusBtn) {
+        bonusBtn.onclick = () => {
+          if (promoInput) promoInput.value = "БАНЯ2ЧАСА";
+          applyPromoCode();
+          const calcGrid = document.querySelector(".calc-grid");
+          if (calcGrid) calcGrid.scrollIntoView({ behavior: "smooth", block: "start" });
+        };
       }
     
       function getCalcState(guestsVal) {
         const guests = Math.max(2, Math.min(25, Math.round(guestsVal)));
         let days = 1;
+        let startDate = new Date();
         if (dInEl && dOutEl && dInEl.value && dOutEl.value) {
           const [y1, m1, d1] = dInEl.value.split("-").map(Number);
           const [y2, m2, d2] = dOutEl.value.split("-").map(Number);
-          days = Math.max(1, Math.round((new Date(y2, m2 - 1, d2) - new Date(y1, m1 - 1, d1)) / 86400000));
+          startDate = new Date(y1, m1 - 1, d1);
+          days = Math.max(1, Math.round((new Date(y2, m2 - 1, d2) - startDate) / 86400000));
         }
-        const useWeekend = dayMode === "weekend" || (dayMode === "auto" && isWeekendDate(dInEl ? dInEl.value : ""));
-        const baseDayRate = useWeekend ? weekendRate : weekdayRate;
+    
+        let rentRaw = 0;
+        let rentDiscounted = 0;
+        let weekdayStreakDiscount = false;
+    
+        for (let i = 0; i < days; i++) {
+          const cur = new Date(startDate);
+          cur.setDate(startDate.getDate() + i);
+          const wd = cur.getDay();
+          const isWknd = dayMode === "weekend" || (dayMode === "auto" && (wd === 5 || wd === 6));
+          const dayRate = dayMode === "weekday" ? weekdayRate : (isWknd ? weekendRate : weekdayRate);
+          rentRaw += dayRate;
+          if (i >= 1 && !isWknd && dayMode !== "weekend") {
+            rentDiscounted += Math.round(dayRate * 0.85);
+            weekdayStreakDiscount = true;
+          } else {
+            rentDiscounted += dayRate;
+          }
+        }
+    
         const extraGuests = guests > 15 ? (guests - 15) * 500 : 0;
     
         let onceOpts = 0;
@@ -221,27 +291,37 @@
           }
         });
     
-        const rawTotal = baseDayRate * days + extraGuests + onceOpts;
-        const total = days >= 2 ? Math.round(rawTotal * 0.9) : rawTotal;
-        return { guests, days, useWeekend, rawTotal, total, selectedNames };
+        const rawTotal = rentRaw + extraGuests + onceOpts;
+        let total = rentDiscounted + extraGuests + onceOpts;
+        if (promoApplied) {
+          total = Math.round(total * 0.95);
+        }
+    
+        return { guests, days, weekdayStreakDiscount, rawTotal, total, selectedNames };
       }
     
       function updateCalc(guestsVal) {
         const st = getCalcState(guestsVal);
         document.getElementById("days-val").textContent = st.guests + " человек";
         const discEl = document.getElementById("discount-info");
+        const streakEl = document.getElementById("weekday-streak-badge");
     
-        if (st.days >= 2) {
+        if (streakEl) {
+          streakEl.style.display = st.weekdayStreakDiscount ? "inline-flex" : "none";
+        }
+    
+        if (st.total < st.rawTotal) {
           priceEl.textContent = st.total.toLocaleString("ru-RU") + " ₽";
           oldPriceEl.textContent = st.rawTotal.toLocaleString("ru-RU") + " ₽";
-          discEl.textContent = "Скидка 10% за аренду от 2 суток! • " + (st.useWeekend ? "Тариф выходного дня" : "Тариф буднего дня");
+          discEl.textContent = "Выгода применена! • Предоплата 30% для фиксации дат";
         } else {
           priceEl.textContent = st.total.toLocaleString("ru-RU") + " ₽";
           oldPriceEl.textContent = "";
-          discEl.textContent = (st.useWeekend ? "Тариф выходного дня (Пт–Сб • 35 000 ₽)" : "Тариф буднего дня (Вс–Чт • 25 000 ₽)") + " • Бильярд и пирс включены";
+          discEl.textContent = "Включено до 15 гостей (свыше — 500 ₽/чел.) • Бильярд и пирс включены";
         }
         document.getElementById("sum-desc").textContent = "Red house (Курганово) • " + st.days + " сут. • " + st.guests + " человек";
       }
+    
       function handleDateChange() {
         if (dInEl && dOutEl && dInEl.value && dOutEl.value) {
           const [y1, m1, d1] = dInEl.value.split("-").map(Number);
@@ -297,6 +377,7 @@
           requestAnimationFrame(butter120);
         })();
       }
+    
       function goToBooking(item) {
         closeLightbox();
         if (item && typeof item.optIdx === "number" && item.optIdx >= 0) {
@@ -356,16 +437,23 @@
         const st = getCalcState(animTarget);
         const phone = document.getElementById("b-phone").value;
         const optsTxt = st.selectedNames.length ? st.selectedNames.join(", ") : "без допуслуг";
+        let bonusTxt = "";
+        if (bathBonusActive || (promoInput && promoInput.value.trim().toUpperCase() === "БАНЯ2ЧАСА")) {
+          bonusTxt = " + БОНУС: 2 часа бани в подарок";
+        } else if (promoApplied && promoInput) {
+          bonusTxt = " (промокод " + promoInput.value.trim().toUpperCase() + " -5%)";
+        }
         const msg = "Здравствуйте! Хочу забронировать коттедж «Red house» в с. Курганово (ул. Революции, 2):\n" +
           "Даты: " + dInEl.value + " — " + dOutEl.value + " (" + st.days + " сут.)\n" +
           "Гости: " + st.guests + " человек\n" +
           "Допуслуги: " + optsTxt + "\n" +
-          "Итого по расчёту: " + st.total.toLocaleString("ru-RU") + " ₽\n" +
+          "Итого по расчёту: " + st.total.toLocaleString("ru-RU") + " ₽" + bonusTxt + "\n" +
           "Телефон: " + phone;
         document.getElementById("book-msg").textContent = "Расчёт готов! Открываем Telegram для отправки администратору...";
         window.open(tgBase + "?text=" + encodeURIComponent(msg), "_blank");
       };
-      const revealTargets = document.querySelectorAll(".sec-head, .card, .adv-card, .panel, .summary, .rev-card, .faq-item, .map-card");
+    
+      const revealTargets = document.querySelectorAll(".sec-head, .card, .step-card, .tariff-card, .memo-box, .faq-acc-item, .offer-banner, .adv-card, .panel, .summary, .rev-card, .map-card");
       revealTargets.forEach((el, idx) => {
         el.classList.add("reveal");
         el.style.transitionDelay = ((idx % 4) * 0.08) + "s";
@@ -382,6 +470,7 @@
       } else {
         revealTargets.forEach(el => el.classList.add("in-view"));
       }
+    
       const mBase = "https:" + sl + sl + "yandex.ru" + sl + "maps" + sl;
       const routeBtn = document.getElementById("map-route-btn");
       const addrBtns = document.querySelectorAll(".map-addr-btn");
@@ -444,6 +533,7 @@
         lJs.onload = initLeafletMap;
         document.body.appendChild(lJs);
       }
+    
       const cBox = document.getElementById("chat-box");
       const cToggle = document.getElementById("chat-toggle");
       const cClose = document.getElementById("chat-close");
@@ -463,7 +553,7 @@
             q.includes("прайс") || q.includes("почем") || q.includes("почём") ||
             q.includes("бюджет") || q.includes("расчет") || q.includes("расчёт")
           ) {
-            return "Аренда коттеджа «Red house» (400 м², до 25 человек): 25 000 ₽/сут. в будни (Вс–Чт) и 35 000 ₽/сут. в выходные (Пт–Сб). Русский бильярд, пирс, пляж и спальни на 2 и 3 этажах уже включены.";
+            return "Аренда коттеджа «Red house» (400 м², до 25 человек): 25 000 ₽/сут. в будни (Вс–Чт, со 2-х суток скидка 15%) и 35 000 ₽/сут. в Пт–Сб. До 15 гостей включено в тариф, свыше — 500 ₽/чел.";
           }
     
           if (
@@ -479,6 +569,14 @@
           ) {
             return "У нас собственный пирс и выход к озеру с пляжем — можно купаться, загорать, рыбачить, а также взять в аренду лодку или сап-борд (+1 500 ₽).";
           }
+    
+          if (
+            q.includes("залог") || q.includes("предоплат") || q.includes("правил") ||
+            q.includes("заезд") || q.includes("выезд") || q.includes("сертификат")
+          ) {
+            return "Заезд с 15:00, выезд до 12:00. Предоплата для фиксации дат — 30%, возвратный залог при заселении — 10 000 ₽. Также можно оформить подарочный сертификат.";
+          }
+    
           if (
             q.includes("адрес") || q.includes("добрат") || q.includes("где") ||
             q.includes("курганов") || q.includes("дат") || q.includes("свободн") || q.includes("брон")
@@ -486,133 +584,135 @@
             return "Мы находимся по адресу: Свердловская область, Полевской округ, с. Курганово, ул. Революции, 2 (30 минут от Екатеринбурга). Актуальные свободные даты уточнит администратор Александр в Telegram (@Redhous_ekb).";
           }
     
-          return "Чтобы уточнить свободные даты и детали вашего заезда, напишите администратору Александру напрямую в Telegram (@Redhous_ekb) или позвоните по номеру +7 (912) 251-66-11.";
+          return "Чтобы уточнить свободные даты и детали вашего заезда, напишите администратору Александру напрямую в Telegram (@Redhous_ekb), MAX, ВКонтакте или позвоните по номеру +7 (912) 251-66-11.";
         };
     
         const appendChat = (text) => {
-          if (!text.trim()) return;
-          const u = document.createElement("div");
-          u.className = "msg-user";
-          u.textContent = text;
-          cMsgs.appendChild(u);
-          cMsgs.scrollTop = cMsgs.scrollHeight;
-    
-          setTimeout(() => {
-            const b = document.createElement("div");
-            b.className = "msg-bot";
-            b.style.whiteSpace = "pre-line";
-            b.textContent = smartAssistantReply(text);
-            const link = document.createElement("a");
-            link.href = tgBase;
-            link.target = "_blank";
-            link.className = "msg-tg-btn";
-            link.textContent = "Написать Александру в Telegram";
-            b.appendChild(document.createElement("br"));
-            b.appendChild(link);
-            cMsgs.appendChild(b);
+            if (!text.trim()) return;
+            const u = document.createElement("div");
+            u.className = "msg-user";
+            u.textContent = text;
+            cMsgs.appendChild(u);
             cMsgs.scrollTop = cMsgs.scrollHeight;
-          }, 240);
-        };
-    
-        document.querySelectorAll(".chat-chip").forEach(ch => {
-          ch.onclick = () => appendChat(ch.dataset.q || ch.textContent);
-        });
-    
-        if (cForm) {
-          cForm.onsubmit = (e) => {
-            e.preventDefault();
-            appendChat(cInput.value);
-            cInput.value = "";
+      
+            setTimeout(() => {
+              const b = document.createElement("div");
+              b.className = "msg-bot";
+              b.style.whiteSpace = "pre-line";
+              b.textContent = smartAssistantReply(text);
+              const link = document.createElement("a");
+              link.href = tgBase;
+              link.target = "_blank";
+              link.className = "msg-tg-btn";
+              link.textContent = "Написать Александру в Telegram";
+              b.appendChild(document.createElement("br"));
+              b.appendChild(link);
+              cMsgs.appendChild(b);
+              cMsgs.scrollTop = cMsgs.scrollHeight;
+            }, 240);
           };
+      
+          document.querySelectorAll(".chat-chip").forEach(ch => {
+            ch.onclick = () => appendChat(ch.dataset.q || ch.textContent);
+          });
+      
+          if (cForm) {
+            cForm.onsubmit = (e) => {
+              e.preventDefault();
+              appendChat(cInput.value);
+              cInput.value = "";
+            };
+          }
         }
-      }
-      const stickyWrap = document.getElementById("hero-sticky-wrap");
-      const step1El = document.getElementById("hero-step-1");
-      const step2El = document.getElementById("hero-step-2");
-      const heroBg = document.querySelector(".hero-bg");
-    
-      let targetP = 0;
-      let smoothP = 0;
-    
-      function calcHeroTarget() {
-        if (!stickyWrap || window.innerWidth <= 768) {
-          targetP = 0;
-          return;
+      
+        const stickyWrap = document.getElementById("hero-sticky-wrap");
+        const step1El = document.getElementById("hero-step-1");
+        const step2El = document.getElementById("hero-step-2");
+        const heroBg = document.querySelector(".hero-bg");
+      
+        let targetP = 0;
+        let smoothP = 0;
+      
+        function calcHeroTarget() {
+          if (!stickyWrap || window.innerWidth <= 768) {
+            targetP = 0;
+            return;
+          }
+          const rect = stickyWrap.getBoundingClientRect();
+          const maxScroll = stickyWrap.offsetHeight - window.innerHeight;
+          if (maxScroll <= 0) return;
+          const scrolled = Math.min(Math.max(-rect.top, 0), maxScroll);
+          targetP = scrolled / maxScroll;
         }
-        const rect = stickyWrap.getBoundingClientRect();
-        const maxScroll = stickyWrap.offsetHeight - window.innerHeight;
-        if (maxScroll <= 0) return;
-        const scrolled = Math.min(Math.max(-rect.top, 0), maxScroll);
-        targetP = scrolled / maxScroll;
-      }
-    
-      window.addEventListener("scroll", calcHeroTarget, { passive: true });
-      window.addEventListener("resize", calcHeroTarget, { passive: true });
-      calcHeroTarget();
-    
-      (function renderHero120() {
-        if (!stickyWrap) return;
-    
-        if (window.innerWidth <= 768) {
-          if (step1El) { step1El.style.opacity = "1"; step1El.style.transform = "none"; step1El.style.pointerEvents = "auto"; }
-          if (step2El) { step2El.style.opacity = "1"; step2El.style.transform = "none"; step2El.style.pointerEvents = "auto"; }
+      
+        window.addEventListener("scroll", calcHeroTarget, { passive: true });
+        window.addEventListener("resize", calcHeroTarget, { passive: true });
+        calcHeroTarget();
+      
+        (function renderHero120() {
+          if (!stickyWrap) return;
+      
+          if (window.innerWidth <= 768) {
+            if (step1El) { step1El.style.opacity = "1"; step1El.style.transform = "none"; step1El.style.pointerEvents = "auto"; }
+            if (step2El) { step2El.style.opacity = "1"; step2El.style.transform = "none"; step2El.style.pointerEvents = "auto"; }
+            requestAnimationFrame(renderHero120);
+            return;
+          }
+      
+          smoothP += (targetP - smoothP) * 0.11;
+          if (Math.abs(targetP - smoothP) < 0.0005) smoothP = targetP;
+      
+          const p = smoothP;
+      
+          if (heroBg) {
+            heroBg.style.transform = "scale3d(" + (1 + p * 0.06).toFixed(4) + ", " + (1 + p * 0.06).toFixed(4) + ", 1)";
+          }
+      
+          if (step1El && step2El) {
+            if (p <= 0.30) {
+              step1El.style.opacity = "1";
+              step1El.style.transform = "translate3d(0, 0px, 0)";
+              step1El.style.pointerEvents = "auto";
+      
+              step2El.style.opacity = "0";
+              step2El.style.transform = "translate3d(0, 24px, 0)";
+              step2El.style.pointerEvents = "none";
+            } else if (p < 0.65) {
+              const raw = (p - 0.30) / 0.35;
+              const ease = raw * raw * (3 - 2 * raw);
+      
+              step1El.style.opacity = (1 - ease).toFixed(3);
+              step1El.style.transform = "translate3d(0, " + (-24 * ease).toFixed(2) + "px, 0)";
+              step1El.style.pointerEvents = ease < 0.5 ? "auto" : "none";
+      
+              step2El.style.opacity = ease.toFixed(3);
+              step2El.style.transform = "translate3d(0, " + (24 * (1 - ease)).toFixed(2) + "px, 0)";
+              step2El.style.pointerEvents = ease >= 0.5 ? "auto" : "none";
+            } else {
+              step1El.style.opacity = "0";
+              step1El.style.transform = "translate3d(0, -24px, 0)";
+              step1El.style.pointerEvents = "none";
+      
+              step2El.style.opacity = "1";
+              step2El.style.transform = "translate3d(0, 0px, 0)";
+              step2El.style.pointerEvents = "auto";
+            }
+          }
+      
           requestAnimationFrame(renderHero120);
-          return;
-        }
-    
-        smoothP += (targetP - smoothP) * 0.11;
-        if (Math.abs(targetP - smoothP) < 0.0005) smoothP = targetP;
-    
-        const p = smoothP;
-    
-        if (heroBg) {
-          heroBg.style.transform = "scale3d(" + (1 + p * 0.06).toFixed(4) + ", " + (1 + p * 0.06).toFixed(4) + ", 1)";
-        }
-    
-        if (step1El && step2El) {
-          if (p <= 0.30) {
-            step1El.style.opacity = "1";
-            step1El.style.transform = "translate3d(0, 0px, 0)";
-            step1El.style.pointerEvents = "auto";
-    
-            step2El.style.opacity = "0";
-            step2El.style.transform = "translate3d(0, 24px, 0)";
-            step2El.style.pointerEvents = "none";
-          } else if (p < 0.65) {
-            const raw = (p - 0.30) / 0.35;
-            const ease = raw * raw * (3 - 2 * raw);
-    
-            step1El.style.opacity = (1 - ease).toFixed(3);
-            step1El.style.transform = "translate3d(0, " + (-24 * ease).toFixed(2) + "px, 0)";
-            step1El.style.pointerEvents = ease < 0.5 ? "auto" : "none";
-    
-            step2El.style.opacity = ease.toFixed(3);
-            step2El.style.transform = "translate3d(0, " + (24 * (1 - ease)).toFixed(2) + "px, 0)";
-            step2El.style.pointerEvents = ease >= 0.5 ? "auto" : "none";
-          } else {
-            step1El.style.opacity = "0";
-            step1El.style.transform = "translate3d(0, -24px, 0)";
-            step1El.style.pointerEvents = "none";
-    
-            step2El.style.opacity = "1";
-            step2El.style.transform = "translate3d(0, 0px, 0)";
-            step2El.style.pointerEvents = "auto";
-          }
-        }
-    
-        requestAnimationFrame(renderHero120);
-      })();
-    
-      document.querySelectorAll(".js-dock-pick").forEach(card => {
-        card.addEventListener("click", () => {
-          const idx = +card.dataset.opt;
-          const opts = document.querySelectorAll(".calc-opt");
-          if (!isNaN(idx) && opts[idx]) {
-            opts[idx].checked = true;
-          }
-          updateCalc(animTarget);
-          pulsePrice();
+        })();
+      
+        document.querySelectorAll(".js-dock-pick").forEach(card => {
+          card.addEventListener("click", () => {
+            const idx = +card.dataset.opt;
+            const opts = document.querySelectorAll(".calc-opt");
+            if (!isNaN(idx) && opts[idx]) {
+              opts[idx].checked = true;
+            }
+            updateCalc(animTarget);
+            pulsePrice();
+          });
         });
-      });
-    })();
-                                              
+      })();
+      
+                                                      
